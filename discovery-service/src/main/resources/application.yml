@@ -1,0 +1,11 @@
+server:
+  port: 8761
+spring:
+  application:
+    name: discovery-service
+eureka:
+  client:
+    register-with-eureka: false   # le serveur ne s'enregistre pas chez lui-même
+    fetch-registry: false
+  server:
+    enable-self-preservation: false   # les services arrêtés disparaissent vite du tableau de bord
