@@ -16,9 +16,18 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
         </processorPath>
         <module name="config-service" />
-        <module name="gateway-service" />
         <module name="discovery-service" />
+        <module name="gateway-service" />
         <module name="agriculteur-service" />
+      </profile>
+      <profile name="Annotation profile for livraison-service" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+        </processorPath>
+        <module name="livraison-service" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -34,6 +43,7 @@
       <module name="discovery-service.main" options="-parameters" />
       <module name="discovery-service.test" options="-parameters" />
       <module name="gateway-service" options="-parameters" />
+      <module name="livraison-service" options="-parameters" />
     </option>
   </component>
 </project>
