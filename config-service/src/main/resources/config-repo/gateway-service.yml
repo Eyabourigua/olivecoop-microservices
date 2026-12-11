@@ -1,0 +1,14 @@
+# Configuration spécifique de la Gateway
+server:
+  port: 8080
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              # ROUTAGE DYNAMIQUE : une route est créée automatiquement
+              # pour chaque service enregistré dans Eureka
+              enabled: true
+              lower-case-service-id: true

@@ -1,0 +1,8 @@
+# Configuration spécifique d'agriculteur-service
+server:
+  port: 8082
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/agriculteur_db
+    username: ${DB_USER:olivecoop}
+    password: ${DB_PASSWORD:olivecoop}
