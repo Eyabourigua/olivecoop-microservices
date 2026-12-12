@@ -12,6 +12,11 @@
     <artifactId>agriculteur-service</artifactId>
     <dependencies>
         <!-- API REST -->
+        <!-- Sécurité : validation des JWT (Resource Server OAuth2) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>

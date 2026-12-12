@@ -21,6 +21,7 @@
         <module>gateway-service</module>
         <module>agriculteur-service</module>
         <module>livraison-service</module>
+        <module>auth-service</module>
     </modules>
 
     <properties>
