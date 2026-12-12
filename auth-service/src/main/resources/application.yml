@@ -1,0 +1,7 @@
+# Seule l'adresse du Config Server est définie ici : le port, la base de données,
+# Eureka, RabbitMQ et la clé JWT sont fournis par config-service (fichier auth-service.yml).
+spring:
+  application:
+    name: auth-service
+  config:
+    import: configserver:http://${CONFIG_HOST:localhost}:8888

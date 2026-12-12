@@ -1,0 +1,9 @@
+# Configuration spécifique de auth-service
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/auth_db
+    username: ${DB_USER:olivecoop}
+    password: ${DB_PASSWORD:olivecoop}

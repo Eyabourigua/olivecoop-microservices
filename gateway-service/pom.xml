@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Gateway-service : point d'entrée unique (Spring Cloud Gateway réactive) -->
+<!-- Gateway-service : point d'entrée unique de l'application (Spring Cloud Gateway, version réactive). -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -10,27 +10,34 @@
         <version>1.0.0</version>
     </parent>
     <artifactId>gateway-service</artifactId>
+
     <dependencies>
         <!-- Spring Cloud Gateway (WebFlux / Netty) -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
         </dependency>
-        <!-- Client Eureka : nécessaire pour le routage dynamique -->
+        <!-- Client Eureka : nécessaire pour le routage dynamique via l'annuaire -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
         </dependency>
-        <!-- Client du config-service -->
+        <!-- Client du Config Server -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-config</artifactId>
+        </dependency>
+        <!-- Sécurité : la Gateway vérifie la signature et l'expiration de chaque JWT -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
     </dependencies>
+
     <build>
         <plugins>
             <plugin>
