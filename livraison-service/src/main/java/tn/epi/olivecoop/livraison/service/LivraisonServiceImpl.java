@@ -1,8 +1,9 @@
 package tn.epi.olivecoop.livraison.service;
 
 import feign.FeignException;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.epi.olivecoop.livraison.client.AgriculteurClient;
@@ -11,6 +12,7 @@ import tn.epi.olivecoop.livraison.dto.LivraisonRequestDTO;
 import tn.epi.olivecoop.livraison.dto.LivraisonResponseDTO;
 import tn.epi.olivecoop.livraison.entity.Livraison;
 import tn.epi.olivecoop.livraison.entity.StatutLivraison;
+import tn.epi.olivecoop.livraison.event.LivraisonEnregistreeEvent;
 import tn.epi.olivecoop.livraison.exception.BusinessException;
 import tn.epi.olivecoop.livraison.exception.ResourceNotFoundException;
 import tn.epi.olivecoop.livraison.mapper.LivraisonMapper;
@@ -19,7 +21,6 @@ import java.time.Year;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 @Transactional
 public class LivraisonServiceImpl implements LivraisonService {
@@ -27,6 +28,21 @@ public class LivraisonServiceImpl implements LivraisonService {
     private final LivraisonRepository repository;
     private final LivraisonMapper mapper;
     private final AgriculteurClient agriculteurClient;
+    private final RabbitTemplate rabbitTemplate;
+    private final String exchange;
+    private final String routingKey;
+
+    public LivraisonServiceImpl(LivraisonRepository repository, LivraisonMapper mapper,
+                                AgriculteurClient agriculteurClient, RabbitTemplate rabbitTemplate,
+                                @Value("${olivecoop.rabbit.exchange}") String exchange,
+                                @Value("${olivecoop.rabbit.routing-key-livraison}") String routingKey) {
+        this.repository = repository;
+        this.mapper = mapper;
+        this.agriculteurClient = agriculteurClient;
+        this.rabbitTemplate = rabbitTemplate;
+        this.exchange = exchange;
+        this.routingKey = routingKey;
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -55,10 +71,17 @@ public class LivraisonServiceImpl implements LivraisonService {
         l = repository.save(l);
         log.info("Livraison {} : {} kg de {} pour {}", l.getReference(), l.getPoidsKg(),
                 l.getVariete(), agriculteur.nomComplet());
+
+        // COMMUNICATION ASYNCHRONE : publication d'un événement dans RabbitMQ. On n'attend pas
+        // le consommateur : si notification-service est arrêté, le message attend dans la file.
+        rabbitTemplate.convertAndSend(exchange, routingKey, new LivraisonEnregistreeEvent(
+                l.getReference(), agriculteur.id(), agriculteur.nomComplet(), agriculteur.email(),
+                l.getVariete().name(), l.getPoidsKg(), l.getDateLivraison()));
+        log.info("Événement '{}' publié pour la livraison {}", routingKey, l.getReference());
         return mapper.toResponse(l, agriculteur);
     }
 
-    /** Sera appelé par production-service quand la livraison est triturée. */
+    /** Appelé par production-service quand la livraison est triturée. */
     @Override
     public LivraisonResponseDTO changerStatut(Long id, StatutLivraison statut) {
         Livraison l = getOrThrow(id);

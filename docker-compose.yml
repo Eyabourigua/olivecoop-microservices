@@ -12,5 +12,23 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
+  # Broker de messages (communication asynchrone)
+  # Console d'administration : http://localhost:15672 (guest / guest)
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: olivecoop-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  # Faux serveur SMTP qui capture les emails envoyés
+  # Boîte de réception web : http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    container_name: olivecoop-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
 volumes:
   pgdata:

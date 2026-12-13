@@ -22,6 +22,8 @@
         <module>agriculteur-service</module>
         <module>livraison-service</module>
         <module>auth-service</module>
+        <module>production-service</module>
+        <module>notification-service</module>
     </modules>
 
     <properties>
