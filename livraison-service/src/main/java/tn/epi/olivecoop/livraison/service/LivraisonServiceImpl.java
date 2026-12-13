@@ -72,8 +72,9 @@ public class LivraisonServiceImpl implements LivraisonService {
         log.info("Livraison {} : {} kg de {} pour {}", l.getReference(), l.getPoidsKg(),
                 l.getVariete(), agriculteur.nomComplet());
 
-        // COMMUNICATION ASYNCHRONE : publication d'un événement dans RabbitMQ. On n'attend pas
-        // le consommateur : si notification-service est arrêté, le message attend dans la file.
+        // COMMUNICATION ASYNCHRONE : publication d'un événement dans RabbitMQ. L'envoi est
+        // immédiat (on n'attend pas le consommateur) : si notification-service est arrêté,
+        // le message attend dans la file et sera traité à son redémarrage.
         rabbitTemplate.convertAndSend(exchange, routingKey, new LivraisonEnregistreeEvent(
                 l.getReference(), agriculteur.id(), agriculteur.nomComplet(), agriculteur.email(),
                 l.getVariete().name(), l.getPoidsKg(), l.getDateLivraison()));
@@ -81,7 +82,7 @@ public class LivraisonServiceImpl implements LivraisonService {
         return mapper.toResponse(l, agriculteur);
     }
 
-    /** Appelé par production-service quand la livraison est triturée. */
+    /** Sera appelé par production-service quand la livraison est triturée. */
     @Override
     public LivraisonResponseDTO changerStatut(Long id, StatutLivraison statut) {
         Livraison l = getOrThrow(id);

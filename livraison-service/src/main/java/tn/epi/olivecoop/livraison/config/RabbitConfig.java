@@ -8,19 +8,23 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * RabbitMQ côté PRODUCTEUR : déclare l'exchange "topic" et convertit les événements en JSON.
- * Le producteur ne connaît pas les files : il publie sur l'exchange avec une clé de routage,
- * RabbitMQ distribue aux files liées (découplage total).
+ * Configuration RabbitMQ côté PRODUCTEUR.
+ * <ul>
+ *   <li>Déclare l'exchange de type "topic" olivecoop.exchange (créé dans RabbitMQ s'il n'existe pas).</li>
+ *   <li>Convertit les événements Java en JSON (au lieu de la sérialisation Java binaire).</li>
+ * </ul>
+ * Le producteur ne connaît pas les files d'attente : il publie sur l'exchange avec une clé
+ * de routage, et RabbitMQ distribue le message aux files liées (découplage total).
  */
 @Configuration
 public class RabbitConfig {
 
     @Bean
     public TopicExchange olivecoopExchange(@Value("${olivecoop.rabbit.exchange}") String exchange) {
-        return new TopicExchange(exchange, true, false); // durable
+        return new TopicExchange(exchange, true, false); // durable, non supprimé automatiquement
     }
 
-    /** Spring Boot injecte ce convertisseur JSON dans le RabbitTemplate. */
+    /** Spring Boot injecte automatiquement ce convertisseur dans le RabbitTemplate. */
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new JacksonJsonMessageConverter();

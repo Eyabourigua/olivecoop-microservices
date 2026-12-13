@@ -12,7 +12,7 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
-  # Broker de messages (communication asynchrone)
+  # Broker de messages pour la communication asynchrone
   # Console d'administration : http://localhost:15672 (guest / guest)
   rabbitmq:
     image: rabbitmq:4-management
@@ -21,7 +21,7 @@ services:
       - "5672:5672"
       - "15672:15672"
 
-  # Faux serveur SMTP qui capture les emails envoyés
+  # Faux serveur SMTP qui capture les emails envoyés par notification-service
   # Boîte de réception web : http://localhost:8025
   mailpit:
     image: axllent/mailpit

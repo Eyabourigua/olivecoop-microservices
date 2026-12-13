@@ -1,12 +1,14 @@
 # Configuration spécifique de notification-service
 server:
   port: 8085
+
 spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/notification_db
     username: ${DB_USER:olivecoop}
     password: ${DB_PASSWORD:olivecoop}
-  # SMTP : Mailpit en local (http://localhost:8025). Pour de vrais emails : smtp.gmail.com:587
+  # Serveur SMTP : Mailpit en local (interface web http://localhost:8025 pour voir les emails reçus).
+  # Pour envoyer de vrais emails, remplacer par smtp.gmail.com:587 + mot de passe d'application.
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
