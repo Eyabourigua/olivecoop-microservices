@@ -1,3 +1,24 @@
+# OliveCoop - lancement complet :  docker compose up -d --build
+# Dev dans IntelliJ : docker compose up -d postgres rabbitmq mailpit
+# Seuls sont exposés : Gateway 8080, Eureka 8761, RabbitMQ 15672, Mailpit 8025.
+
+# Paramètres communs aux micro-services Spring (ancre YAML)
+x-spring-service: &spring-service
+  restart: on-failure
+  environment: &spring-env
+    CONFIG_HOST: config-service
+    EUREKA_HOST: discovery-service
+    DB_HOST: postgres
+    RABBIT_HOST: rabbitmq
+    MAIL_HOST: mailpit
+    JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fs http://localhost:$${SERVER_PORT}/actuator/health || exit 1"]
+    interval: 10s
+    timeout: 5s
+    retries: 20
+    start_period: 30s
+
 services:
   postgres:
     image: postgres:17
@@ -11,24 +32,92 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U olivecoop"]
+      interval: 5s
+      retries: 20
 
-  # Broker de messages pour la communication asynchrone
-  # Console d'administration : http://localhost:15672 (guest / guest)
   rabbitmq:
     image: rabbitmq:4-management
     container_name: olivecoop-rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 20
 
-  # Faux serveur SMTP qui capture les emails envoyés par notification-service
-  # Boîte de réception web : http://localhost:8025
   mailpit:
     image: axllent/mailpit
     container_name: olivecoop-mailpit
     ports:
       - "1025:1025"
       - "8025:8025"
+
+  discovery-service:
+    <<: *spring-service
+    build: { context: ., args: { SERVICE: discovery-service } }
+    container_name: olivecoop-discovery
+    environment: { <<: *spring-env, SERVER_PORT: 8761 }
+    ports:
+      - "8761:8761"
+
+  config-service:
+    <<: *spring-service
+    build: { context: ., args: { SERVICE: config-service } }
+    container_name: olivecoop-config
+    environment: { <<: *spring-env, SERVER_PORT: 8888 }
+    depends_on:
+      discovery-service: { condition: service_healthy }
+
+  gateway-service:
+    <<: *spring-service
+    build: { context: ., args: { SERVICE: gateway-service } }
+    container_name: olivecoop-gateway
+    environment: { <<: *spring-env, SERVER_PORT: 8080 }
+    ports:
+      - "8080:8080"
+    depends_on:
+      config-service: { condition: service_healthy }
+
+  auth-service:
+    <<: *spring-service
+    build: { context: ., args: { SERVICE: auth-service } }
+    container_name: olivecoop-auth
+    environment: { <<: *spring-env, SERVER_PORT: 8081 }
+    depends_on: &business-deps
+      config-service: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  agriculteur-service:
+    <<: *spring-service
+    build: { context: ., args: { SERVICE: agriculteur-service } }
+    container_name: olivecoop-agriculteur
+    environment: { <<: *spring-env, SERVER_PORT: 8082 }
+    depends_on: *business-deps
+
+  livraison-service:
+    <<: *spring-service
+    build: { context: ., args: { SERVICE: livraison-service } }
+    container_name: olivecoop-livraison
+    environment: { <<: *spring-env, SERVER_PORT: 8083 }
+    depends_on: *business-deps
+
+  production-service:
+    <<: *spring-service
+    build: { context: ., args: { SERVICE: production-service } }
+    container_name: olivecoop-production
+    environment: { <<: *spring-env, SERVER_PORT: 8084 }
+    depends_on: *business-deps
+
+  notification-service:
+    <<: *spring-service
+    build: { context: ., args: { SERVICE: notification-service } }
+    container_name: olivecoop-notification
+    environment: { <<: *spring-env, SERVER_PORT: 8085 }
+    depends_on: *business-deps
 
 volumes:
   pgdata:
