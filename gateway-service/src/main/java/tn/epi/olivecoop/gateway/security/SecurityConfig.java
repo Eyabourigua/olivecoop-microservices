@@ -18,19 +18,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Sécurité de la Gateway (première ligne de défense).
- * <p>
- * Toute requête entrante doit porter un en-tête {@code Authorization: Bearer <jwt>},
- * sauf les routes publiques d'inscription/connexion. La Gateway vérifie :
- * <ol>
- *   <li>la signature HMAC-SHA256 du token (avec la clé secrète partagée avec auth-service) ;</li>
- *   <li>sa date d'expiration ;</li>
- *   <li>les rôles contenus dans le claim "roles" pour les opérations sensibles.</li>
- * </ol>
- * Si le contrôle échoue, la Gateway répond 401 (non authentifié) ou 403 (interdit)
- * sans même transmettre la requête au micro-service.
- */
+
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfig {

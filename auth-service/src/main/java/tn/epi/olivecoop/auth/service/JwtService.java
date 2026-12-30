@@ -11,24 +11,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-/**
- * Génération des JSON Web Tokens.
- * <p>
- * Structure d'un token OliveCoop (partie "payload") :
- * <pre>
- * {
- *   "iss":   "olivecoop-auth-service",   émetteur
- *   "sub":   "admin",                     nom d'utilisateur
- *   "uid":   1,                           identifiant en base
- *   "email": "admin@olivecoop.tn",
- *   "roles": ["ROLE_ADMIN", "ROLE_AGENT"],
- *   "iat":   ..., "exp": ...              dates d'émission et d'expiration
- * }
- * </pre>
- * Le token est signé en HMAC-SHA256 avec la clé secrète partagée (propriété olivecoop.jwt.secret).
- * Toute modification du contenu par un client invalide la signature : la Gateway et les
- * micro-services le rejetteront.
- */
+
 @Service
 public class JwtService {
 
